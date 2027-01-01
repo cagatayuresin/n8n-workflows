@@ -1,0 +1,48 @@
+# Akışı gerçek n8n ve Postgres ile, sahte sitelere karşı uçtan uca sınar. Dışarıya istek gitmez.
+#   docker compose -f kamu-ilan/docker-compose.test.yml up --abort-on-container-exit --exit-code-from n8n
+#   docker compose -f kamu-ilan/docker-compose.test.yml down -v
+name: kamu-ilan-test
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    volumes:
+      - ./tests/sahte/eski-surum.sql:/docker-entrypoint-initdb.d/eski-surum.sql:ro
+    healthcheck:
+      # İlk kurulumdaki geçici sunucu yalnız soketi dinler; -h ile asıl sunucu beklenir
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      retries: 30
+    networks: [ic]
+
+  n8n:
+    image: n8nio/n8n:${N8N_SURUM:-2.50.24}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: [node, /proje/tests/uctan-uca.mjs]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_LOG_LEVEL: error
+      NODE_TLS_REJECT_UNAUTHORIZED: '0' # sahte siteler kendinden imzalı sertifika kullanır
+      NODE_NO_WARNINGS: '1'
+    volumes:
+      - .:/proje:ro
+    networks:
+      ic:
+        # Akıştaki adresler bu konteynere çıkar; böylece akış dosyası değiştirilmeden denenir
+        aliases:
+          - www.memurlar.net
+          - common.memurlar.net
+          - kariyerkapisi.gov.tr
+          - api.kariyerkapisi.gov.tr
+          - kamuilan.sbb.gov.tr
+          - www.osym.gov.tr
+          - dokuman.osym.gov.tr
+          - ollama.com
+          - api.telegram.org
+
+networks:
+  ic:
+    internal: true

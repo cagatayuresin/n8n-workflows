@@ -1,0 +1,14 @@
+# Gizli bilgiler
+.env
+.env.*
+
+# Yerel yedekler ve test çıktıları
+.yedek/
+.test-cikti/
+node_modules/
+
+# Sistem ve editör
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
