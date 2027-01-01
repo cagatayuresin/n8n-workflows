@@ -1,0 +1,44 @@
+name: Kaynak kontrolü
+
+# Canlı siteleri akıştaki kodla okur. Sayfa yapısı değiştiyse issue açar, düzelince kapatır.
+on:
+  schedule:
+    - cron: '20 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  kamu-ilan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Siteleri oku
+        id: oku
+        run: |
+          set +e
+          node kamu-ilan/tests/kaynak-kontrol.mjs > sonuc.txt 2>&1
+          echo "kod=$?" >> "$GITHUB_OUTPUT"
+          cat sonuc.txt
+      - name: Issue aç veya kapat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KOD: ${{ steps.oku.outputs.kod }}
+          BASLIK: 'kamu-ilan: kaynak sayfasının yapısı değişmiş olabilir'
+        run: |
+          no=$(gh issue list --state open --author "github-actions[bot]" --json number,title --jq "[.[] | select(.title == \"$BASLIK\")][0].number // empty")
+          if [ "$KOD" != 0 ] && [ -z "$no" ]; then
+            { echo 'Günlük kontrolün çıktısı:'; echo '```'; cat sonuc.txt; echo '```'; echo "Çalışma: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > govde.md
+            gh issue create --title "$BASLIK" --body-file govde.md
+          elif [ "$KOD" = 0 ] && [ -n "$no" ]; then
+            gh issue close "$no" --comment 'Son kontrolde kaynaklar yeniden okunabildi.'
+          fi
