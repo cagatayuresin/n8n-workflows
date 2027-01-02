@@ -9,6 +9,7 @@ Kendi işlerim için kurduğum [n8n](https://n8n.io) akışları. Her klasör ay
 | Proje | Ne yapar | Gerekenler | İçe aktarma adresi |
 |---|---|---|---|
 | [Kamu İlan Takip (Lisans)](kamu-ilan/) | KPSS lisans puanı olan bilgisayar ve bilişim mezunlarının başvurabileceği kamu ilanlarını bulur, şartlarını özetleyip Telegram'a gönderir | Postgres, Telegram botu, Ollama Cloud | [kamu-ilan-takip-lisans.json](https://raw.githubusercontent.com/cagatayuresin/n8n-workflows/main/kamu-ilan/kamu-ilan-takip-lisans.json) |
+| [Akademik İlan Takip](akademik-ilan/) | Resmî Gazete'deki üniversite ilanlarını okur, mezuniyetine ve öğrenim durumuna uyan araştırma ve öğretim görevlisi kadrolarını Telegram'a gönderir | Postgres, Telegram botu, Ollama Cloud | [akademik-ilan-takip.json](https://raw.githubusercontent.com/cagatayuresin/n8n-workflows/main/akademik-ilan/akademik-ilan-takip.json) |
 
 ## Bir akışı n8n'e almak
 
